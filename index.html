@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Geometri: Simulasi & Menggambar - By Mathnology</title>
+    
+    <!-- Memuat MathJax untuk rendering penulisan matematika -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .app-container {
+            text-align: center;
+            max-width: 1200px;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 5px; /* Margin bawah diperkecil agar dekat dengan subtitle */
+        }
+        .subtitle {
+            color: #1976d2;
+            font-size: 1.2rem;
+            font-style: italic;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+        }
+        .main-content {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .svg-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        svg {
+            cursor: crosshair;
+            display: block;
+        }
+        
+        /* Efek Visual untuk Mode Hapus */
+        svg.erase-mode {
+            cursor: default;
+        }
+        svg.erase-mode #dynamicElements > * {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        svg.erase-mode #dynamicElements > *:hover {
+            opacity: 0.3;
+            stroke-width: 4px;
+            filter: drop-shadow(0px 0px 5px rgba(211, 47, 47, 0.8));
+        }
+
+        .panel {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            width: 350px;
+            text-align: left;
+            max-height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+        .panel h3 {
+            margin-top: 0;
+            color: #1976d2;
+            border-bottom: 2px solid #e3f2fd;
+            padding-bottom: 10px;
+        }
+        
+        /* Toolbar Styles */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .tool-btn {
+            flex: 1 1 calc(50% - 10px);
+            padding: 10px;
+            background-color: #e3f2fd;
+            color: #1565c0;
+            border: 2px solid transparent;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+        .tool-btn.full-width {
+            flex: 1 1 100%;
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        .tool-btn:hover { background-color: #bbdefb; }
+        .tool-btn.full-width:hover { background-color: #ffcdd2; }
+        
+        .tool-btn.active {
+            background-color: #1976d2;
+            color: white;
+            border-color: #0d47a1;
+        }
+        .tool-btn.full-width.active {
+            background-color: #d32f2f;
+            color: white;
+            border-color: #b71c1c;
+        }
+
+        .mode-instruction {
+            font-size: 14px;
+            color: #555;
+            background: #fff9c4;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #fbc02d;
+        }
+
+        .steps-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+            font-size: 15px;
+            color: #444;
+        }
+        .step-section {
+            margin-bottom: 15px;
+            background-color: #fafafa;
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 4px solid #1976d2;
+        }
+        .result-box {
+            background-color: #e8f5e9;
+            border: 1px solid #c8e6c9;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        .btn-danger {
+            width: 100%;
+            padding: 12px;
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        .btn-danger:hover { background-color: #b71c1c; }
+        
+        /* Custom Scrollbar */
+        .steps-container::-webkit-scrollbar { width: 6px; }
+        .steps-container::-webkit-scrollbar-thumb { background-color: #ccc; border-radius: 3px; }
+        
+        /* SVG Styles */
+        .axis { stroke: #333; stroke-width: 2; }
+        .grid { stroke: #e0e0e0; stroke-width: 1; stroke-dasharray: 4,4; }
+        .label { font-family: Arial, sans-serif; font-size: 14px; fill: #333; }
+        .coord { font-family: Arial, sans-serif; font-size: 16px; font-weight: bold; fill: #555; }
+        .interactive-point { fill: #1976d2; stroke: white; stroke-width: 2; }
+        .interactive-line { stroke: #1976d2; stroke-width: 3; }
+        .free-point { fill: #d32f2f; stroke: white; stroke-width: 2; }
+        .free-line { stroke: #d32f2f; stroke-width: 3; }
+        .svg-text { font-family: Arial, sans-serif; font-size: 15px; fill: #d32f2f; font-weight: bold; user-select: none; }
+        .custom-text { font-family: "Times New Roman", Times, serif; font-size: 18px; fill: #1b5e20; user-select: none; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <h1>Aplikasi Geometri: Simulasi & Menggambar</h1>
+        <!-- Tulisan By Mathnology ditambahkan di sini -->
+        <div class="subtitle">By Mathnology</div>
+        
+        <div class="main-content">
+            <!-- Area Kanvas SVG -->
+            <div class="svg-container">
+                <svg id="kartesius" width="750" height="500" viewBox="0 0 750 500" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 0 L 10 5 L 0 10 z" fill="#333" />
+                        </marker>
+                    </defs>
+
+                    <g id="gridLines"></g>
+                    <!-- Gambar Latar (Soal) -->
+                    <polygon points="100,400 400,100 600,100" fill="#a0a0a0" opacity="0.6" stroke="#333" stroke-width="2" />
+                    <rect x="100" y="200" width="200" height="200" fill="none" stroke="#333" stroke-width="3" />
+                    <rect x="300" y="100" width="300" height="300" fill="none" stroke="#333" stroke-width="3" />
+                    <line x1="100" y1="400" x2="400" y2="100" stroke="#333" stroke-width="2" />
+                    <line x1="100" y1="400" x2="600" y2="100" stroke="#333" stroke-width="2" />
+
+                    <!-- Sumbu X & Y -->
+                    <line x1="80" y1="400" x2="680" y2="400" class="axis" marker-end="url(#arrow)" />
+                    <text x="690" y="405" class="coord" font-style="italic">x</text>
+                    <line x1="100" y1="420" x2="100" y2="40" class="axis" marker-end="url(#arrow)" />
+                    <text x="95" y="30" class="coord" font-style="italic" text-anchor="end">y</text>
+
+                    <!-- Skala Sumbu -->
+                    <text x="200" y="420" class="label" text-anchor="middle">10</text>
+                    <text x="300" y="420" class="label" text-anchor="middle">20</text>
+                    <text x="400" y="420" class="label" text-anchor="middle">30</text>
+                    <text x="500" y="420" class="label" text-anchor="middle">40</text>
+                    <text x="600" y="420" class="label" text-anchor="middle">50</text>
+                    <text x="85" y="305" class="label" text-anchor="end">10</text>
+                    <text x="85" y="205" class="label" text-anchor="end">20</text>
+                    <text x="85" y="105" class="label" text-anchor="end">30</text>
+
+                    <!-- Elemen Dinamis (Tempat objek baru ditambahkan) -->
+                    <g id="dynamicElements"></g>
+                </svg>
+            </div>
+
+            <!-- Panel Kontrol -->
+            <div class="panel">
+                <h3>Alat Geometri</h3>
+                
+                <div class="toolbar">
+                    <button class="tool-btn active" onclick="setMode('equation')" id="btn-equation">Pencari Persamaan</button>
+                    <button class="tool-btn" onclick="setMode('point')" id="btn-point">Gambar Titik</button>
+                    <button class="tool-btn" onclick="setMode('line')" id="btn-line">Gambar Garis</button>
+                    <button class="tool-btn" onclick="setMode('text')" id="btn-text">Tambah Teks</button>
+                    <!-- Tombol Penghapus Objek Satuan -->
+                    <button class="tool-btn full-width" onclick="setMode('erase')" id="btn-erase">Hapus Objek Tertentu</button>
+                </div>
+
+                <div class="mode-instruction" id="instruction-box">
+                    <strong>Mode Persamaan:</strong> Klik 2 titik untuk melihat perhitungan persamaan garisnya.
+                </div>
+                
+                <div class="steps-container" id="steps-display">
+                    <i>Menunggu interaksi...</i>
+                </div>
+
+                <div class="result-box" style="display:none;" id="final-result-box">
+                    <span>Persamaan Garis Akhir:</span>
+                    <div id="equation-display" style="font-size: 20px; font-weight: bold; color: #1b5e20;"></div>
+                </div>
+
+                <!-- Tombol Reset Total -->
+                <button class="btn-danger" onclick="resetApp()">Bersihkan Seluruh Kanvas</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const svg = document.getElementById('kartesius');
+        const dynamicElements = document.getElementById('dynamicElements');
+        const stepsDisplay = document.getElementById('steps-display');
+        const resultBox = document.getElementById('final-result-box');
+        const equationDisplay = document.getElementById('equation-display');
+        const instructionBox = document.getElementById('instruction-box');
+        
+        let currentMode = 'equation'; // Mode: equation, point, line, text, erase
+        
+        // State Variables
+        let eqPoints = [];
+        let lineTempPoint = null;
+
+        // Inisialisasi Garis Grid
+        const gridGroup = document.getElementById('gridLines');
+        for(let i = 1; i <= 6; i++) {
+            let x = 100 + (i * 100);
+            gridGroup.innerHTML += `<line x1="${x}" y1="50" x2="${x}" y2="400" class="grid" />`;
+            if(i <= 3) {
+                let y = 400 - (i * 100);
+                gridGroup.innerHTML += `<line x1="100" y1="${y}" x2="650" y2="${y}" class="grid" />`;
+            }
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            eqPoints = []; // reset state hitungan jika ganti alat
+            lineTempPoint = null;
+            
+            // Update UI Button
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn-${mode}`).classList.add('active');
+
+            // Tambahkan class SVG khusus untuk efek hover penghapus
+            if (mode === 'erase') {
+                svg.classList.add('erase-mode');
+            } else {
+                svg.classList.remove('erase-mode');
+            }
+
+            // Update Instruksi
+            if (mode === 'equation') {
+                instructionBox.innerHTML = "<strong>Mode Persamaan:</strong> Klik 2 titik untuk melihat perhitungan persamaan garisnya.";
+                stepsDisplay.style.display = "block";
+                stepsDisplay.innerHTML = "<i>Menunggu interaksi...</i>";
+                resultBox.style.display = "none";
+            } else if (mode === 'point') {
+                instructionBox.innerHTML = "<strong>Mode Titik:</strong> Klik di mana saja untuk membuat titik (koordinat akan muncul otomatis).";
+                stepsDisplay.style.display = "none";
+                resultBox.style.display = "none";
+            } else if (mode === 'line') {
+                instructionBox.innerHTML = "<strong>Mode Garis:</strong> Klik titik awal, lalu klik di tempat lain sebagai titik tujuan untuk menarik garis.";
+                stepsDisplay.style.display = "none";
+                resultBox.style.display = "none";
+            } else if (mode === 'text') {
+                instructionBox.innerHTML = "<strong>Mode Teks:</strong> Klik di area mana saja untuk memunculkan kotak isian dan menempelkan teks/tulisan.";
+                stepsDisplay.style.display = "none";
+                resultBox.style.display = "none";
+            } else if (mode === 'erase') {
+                instructionBox.innerHTML = "<strong>Mode Penghapus:</strong> Arahkan kursor dan klik pada titik, garis, atau teks yang sudah Anda buat untuk menghapusnya.";
+                stepsDisplay.style.display = "none";
+                resultBox.style.display = "none";
+            }
+        }
+
+        function getMousePosition(evt) {
+            let CTM = svg.getScreenCTM();
+            return {
+                x: (evt.clientX - CTM.e) / CTM.a,
+                y: (evt.clientY - CTM.f) / CTM.d
+            };
+        }
+
+        function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
+
+        // ----------- LOGIKA PERHITUNGAN PERSAMAAN (Matematika) -----------
+        function generateStepsHTML(x1, y1, x2, y2) {
+            let dy = y2 - y1;
+            let dx = x2 - x1;
+
+            let html = `<div class="step-section">
+                <strong>1. Diketahui Titik:</strong><br>
+                \\( x_1 = ${x1}, \\; y_1 = ${y1} \\)<br>
+                \\( x_2 = ${x2}, \\; y_2 = ${y2} \\)
+            </div>`;
+
+            if (dx === 0) {
+                html += `<div class="step-section">
+                    <strong>2. Analisis Garis:</strong><br>
+                    Garis tegak lurus sumbu X.<br>
+                    Persamaan Garis: \\( x = ${x1} \\)
+                </div>`;
+                return { html: html, finalEq: `\\( x = ${x1} \\)` };
+            }
+
+            let mDiv = gcd(Math.abs(dy), Math.abs(dx));
+            let numM = dy / mDiv;
+            let denM = dx / mDiv;
+            if (denM < 0) { numM = -numM; denM = -denM; }
+
+            let mSign = numM < 0 ? "-" : "";
+            let mTex = "";
+            if (numM === 0) mTex = "0";
+            else if (denM === 1) mTex = `${numM}`;
+            else mTex = `${mSign}\\frac{${Math.abs(numM)}}{${denM}}`;
+
+            html += `<div class="step-section">
+                <strong>2. Mencari Gradien (m):</strong><br>
+                \\( m = \\frac{y_2 - y_1}{x_2 - x_1} \\)<br>
+                \\( m = \\frac{${y2} - ${y1 < 0 ? `(${y1})` : y1}}{${x2} - ${x1 < 0 ? `(${x1})` : x1}} \\)<br>
+                \\( m = \\frac{${dy}}{${dx}} \\)
+            `;
+            if (denM !== dx || numM !== dy) html += `<br>\\( m = ${mTex} \\)`;
+            html += `</div>`;
+
+            let y1Term = y1 < 0 ? `+ ${-y1}` : (y1 > 0 ? `- ${y1}` : "");
+            let x1Term = x1 < 0 ? `+ ${-x1}` : (x1 > 0 ? `- ${x1}` : "");
+
+            html += `<div class="step-section">
+                <strong>3. Persamaan Garis:</strong><br>
+                \\( y - y_1 = m(x - x_1) \\)<br>
+                \\( y ${y1Term} = ${mTex}(x ${x1Term}) \\)<br>
+            `;
+
+            let numC = (y1 * dx) - (dy * x1);
+            let denC = dx;
+            let cDiv = gcd(Math.abs(numC), Math.abs(denC));
+            let numCSimp = numC / cDiv;
+            let denCSimp = denC / cDiv;
+            if (denCSimp < 0) { numCSimp = -numCSimp; denCSimp = -denCSimp; }
+
+            let mxStr = "";
+            if (numM !== 0) {
+                if (denM === 1) mxStr = numM === 1 ? "x" : (numM === -1 ? "-x" : `${numM}x`);
+                else mxStr = `${mSign}\\frac{${Math.abs(numM)}}{${denM}}x`;
+            }
+
+            let cStr = "";
+            if (numCSimp !== 0) {
+                let cSign = numCSimp > 0 ? (mxStr !== "" ? "+" : "") : "-";
+                if (denCSimp === 1) cStr = `${cSign} ${Math.abs(numCSimp)}`;
+                else cStr = `${cSign} \\frac{${Math.abs(numCSimp)}}{${denCSimp}}`;
+            }
+
+            let finalEq = `y = ${mxStr} ${cStr}`.trim();
+            if (mxStr === "" && cStr === "") finalEq = "y = 0";
+            if (mxStr === "" && cStr !== "") finalEq = `y = ${numCSimp < 0 ? "-" : ""}${denCSimp===1 ? Math.abs(numCSimp) : `\\frac{${Math.abs(numCSimp)}}{${denCSimp}}`}`;
+
+            html += `Hasil: \\( ${finalEq} \\)</div>`;
+            return { html: html, finalEq: `\\( ${finalEq} \\)` };
+        }
+
+        // ----------- EVENT KLIK UTAMA PADA KANVAS -----------
+        svg.addEventListener('click', function(e) {
+            
+            // ------------- MODE: HAPUS OBJEK (PENGHAPUS) -------------
+            if (currentMode === 'erase') {
+                // Periksa apakah elemen yang diklik adalah anak dari grup dynamicElements (objek buatan user)
+                if (e.target.parentNode === dynamicElements) {
+                    e.target.remove();
+                }
+                return; // Hentikan eksekusi di sini agar tidak menggambar apa pun
+            }
+            
+            let pos = getMousePosition(e);
+            
+            // Konversi posisi klik piksel ke satuan koordinat
+            let cartX = Math.round((pos.x - 100) / 10);
+            let cartY = Math.round((400 - pos.y) / 10);
+
+            // Pembatasan klik di luar area visual
+            if(cartX < -5 || cartX > 60 || cartY < -5 || cartY > 40) return;
+
+            // Kordinat nyata SVG
+            let svgX = 100 + (cartX * 10);
+            let svgY = 400 - (cartY * 10);
+
+            // ------------- MODE: PENCARI PERSAMAAN -------------
+            if (currentMode === 'equation') {
+                if (eqPoints.length >= 2) return;
+                eqPoints.push({ x: cartX, y: cartY });
+
+                // Gambar Titik
+                let circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circle.setAttribute("cx", svgX); circle.setAttribute("cy", svgY); circle.setAttribute("r", "6");
+                circle.setAttribute("class", "interactive-point");
+                dynamicElements.appendChild(circle);
+
+                if (eqPoints.length === 1) {
+                    stepsDisplay.innerHTML = `Titik 1 diletakkan di: \\( (${cartX}, ${cartY}) \\)... <br><br><i>Klik 1 titik lagi.</i>`;
+                    MathJax.typesetPromise([stepsDisplay]);
+                } else if (eqPoints.length === 2) {
+                    if (eqPoints[0].x === eqPoints[1].x && eqPoints[0].y === eqPoints[1].y) {
+                        stepsDisplay.innerHTML = `<span style="color:red;">Titik tidak boleh bertumpuk! Reset untuk mengulang.</span>`;
+                        return;
+                    }
+                    // Gambar Garis Hubung
+                    let line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    line.setAttribute("x1", 100 + (eqPoints[0].x * 10)); line.setAttribute("y1", 400 - (eqPoints[0].y * 10));
+                    line.setAttribute("x2", svgX); line.setAttribute("y2", svgY);
+                    line.setAttribute("class", "interactive-line");
+                    dynamicElements.insertBefore(line, dynamicElements.firstChild);
+
+                    let result = generateStepsHTML(eqPoints[0].x, eqPoints[0].y, eqPoints[1].x, eqPoints[1].y);
+                    stepsDisplay.innerHTML = result.html;
+                    equationDisplay.innerHTML = result.finalEq;
+                    resultBox.style.display = "block";
+                    MathJax.typesetPromise([stepsDisplay, equationDisplay]);
+                }
+            } 
+            
+            // ------------- MODE: GAMBAR TITIK & KOORDINAT -------------
+            else if (currentMode === 'point') {
+                let circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circle.setAttribute("cx", svgX); circle.setAttribute("cy", svgY); circle.setAttribute("r", "5");
+                circle.setAttribute("class", "free-point");
+                dynamicElements.appendChild(circle);
+
+                let text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                text.setAttribute("x", svgX + 8);
+                text.setAttribute("y", svgY - 8);
+                text.setAttribute("class", "svg-text");
+                text.textContent = `(${cartX}, ${cartY})`;
+                dynamicElements.appendChild(text);
+            } 
+            
+            // ------------- MODE: GAMBAR GARIS BEBAS -------------
+            else if (currentMode === 'line') {
+                let circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circle.setAttribute("cx", svgX); circle.setAttribute("cy", svgY); circle.setAttribute("r", "4");
+                circle.setAttribute("class", "free-point");
+                dynamicElements.appendChild(circle);
+
+                if (!lineTempPoint) {
+                    // Simpan titik pertama
+                    lineTempPoint = { x: svgX, y: svgY };
+                } else {
+                    // Tarik garis dari titik pertama ke titik kedua
+                    let line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    line.setAttribute("x1", lineTempPoint.x);
+                    line.setAttribute("y1", lineTempPoint.y);
+                    line.setAttribute("x2", svgX);
+                    line.setAttribute("y2", svgY);
+                    line.setAttribute("class", "free-line");
+                    dynamicElements.insertBefore(line, dynamicElements.firstChild); // Taruh di belakang titik
+                    
+                    lineTempPoint = null; // Reset untuk garis berikutnya
+                }
+            } 
+            
+            // ------------- MODE: TAMBAH TEKS -------------
+            else if (currentMode === 'text') {
+                // Posisi klik tidak disnapping ke grid agar teks bisa diletakkan bebas
+                let rawX = pos.x; 
+                let rawY = pos.y;
+                
+                let userText = prompt("Masukkan tulisan yang ingin ditambahkan:");
+                if (userText && userText.trim() !== "") {
+                    let textNode = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    textNode.setAttribute("x", rawX);
+                    textNode.setAttribute("y", rawY);
+                    textNode.setAttribute("class", "custom-text");
+                    textNode.textContent = userText;
+                    dynamicElements.appendChild(textNode);
+                }
+            }
+        });
+
+        // Hapus Seluruh Kanvas Dinamis
+        function resetApp() {
+            eqPoints = [];
+            lineTempPoint = null;
+            dynamicElements.innerHTML = '';
+            
+            if (currentMode === 'equation') {
+                stepsDisplay.innerHTML = '<i>Menunggu interaksi...</i>';
+                resultBox.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
