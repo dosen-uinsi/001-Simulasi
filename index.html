@@ -26,7 +26,7 @@
         }
         h1 {
             color: #333;
-            margin-bottom: 5px; /* Margin bawah diperkecil agar dekat dengan subtitle */
+            margin-bottom: 5px;
         }
         .subtitle {
             color: #1976d2;
@@ -55,14 +55,8 @@
             display: block;
         }
         
-        /* Efek Visual untuk Mode Hapus */
-        svg.erase-mode {
-            cursor: default;
-        }
-        svg.erase-mode #dynamicElements > * {
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
+        svg.erase-mode { cursor: default; }
+        svg.erase-mode #dynamicElements > * { cursor: pointer; transition: all 0.2s ease; }
         svg.erase-mode #dynamicElements > *:hover {
             opacity: 0.3;
             stroke-width: 4px;
@@ -74,12 +68,16 @@
             padding: 20px;
             border-radius: 8px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            width: 350px;
+            width: 360px;
             text-align: left;
-            max-height: 600px;
+            max-height: 85vh; /* Diperbesar agar muat kalkulator */
             display: flex;
             flex-direction: column;
+            overflow-y: auto;
         }
+        .panel::-webkit-scrollbar { width: 6px; }
+        .panel::-webkit-scrollbar-thumb { background-color: #ccc; border-radius: 3px; }
+
         .panel h3 {
             margin-top: 0;
             color: #1976d2;
@@ -89,91 +87,64 @@
         
         /* Toolbar Styles */
         .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 15px;
+            display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;
         }
         .tool-btn {
-            flex: 1 1 calc(50% - 10px);
-            padding: 10px;
-            background-color: #e3f2fd;
-            color: #1565c0;
-            border: 2px solid transparent;
-            border-radius: 6px;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-weight: 600;
+            flex: 1 1 calc(50% - 10px); padding: 10px; background-color: #e3f2fd;
+            color: #1565c0; border: 2px solid transparent; border-radius: 6px;
+            font-size: 14px; cursor: pointer; transition: all 0.2s; font-weight: 600;
         }
-        .tool-btn.full-width {
-            flex: 1 1 100%;
-            background-color: #ffebee;
-            color: #c62828;
-        }
+        .tool-btn.full-width { flex: 1 1 100%; background-color: #ffebee; color: #c62828; }
         .tool-btn:hover { background-color: #bbdefb; }
         .tool-btn.full-width:hover { background-color: #ffcdd2; }
-        
-        .tool-btn.active {
-            background-color: #1976d2;
-            color: white;
-            border-color: #0d47a1;
-        }
-        .tool-btn.full-width.active {
-            background-color: #d32f2f;
-            color: white;
-            border-color: #b71c1c;
-        }
+        .tool-btn.active { background-color: #1976d2; color: white; border-color: #0d47a1; }
+        .tool-btn.full-width.active { background-color: #d32f2f; color: white; border-color: #b71c1c; }
 
         .mode-instruction {
-            font-size: 14px;
-            color: #555;
-            background: #fff9c4;
-            padding: 10px;
-            border-radius: 6px;
-            margin-bottom: 15px;
-            border-left: 4px solid #fbc02d;
+            font-size: 14px; color: #555; background: #fff9c4; padding: 10px;
+            border-radius: 6px; margin-bottom: 15px; border-left: 4px solid #fbc02d;
         }
 
         .steps-container {
-            flex-grow: 1;
-            overflow-y: auto;
-            padding-right: 5px;
-            font-size: 15px;
-            color: #444;
+            font-size: 15px; color: #444; margin-bottom: 10px;
         }
         .step-section {
-            margin-bottom: 15px;
-            background-color: #fafafa;
-            padding: 10px;
-            border-radius: 6px;
-            border-left: 4px solid #1976d2;
+            margin-bottom: 15px; background-color: #fafafa; padding: 10px;
+            border-radius: 6px; border-left: 4px solid #1976d2;
         }
         .result-box {
-            background-color: #e8f5e9;
-            border: 1px solid #c8e6c9;
-            padding: 15px;
-            border-radius: 6px;
-            margin-top: 15px;
-            text-align: center;
+            background-color: #e8f5e9; border: 1px solid #c8e6c9; padding: 15px;
+            border-radius: 6px; margin-top: 5px; text-align: center;
         }
+        
+        /* Kalkulator Nilai Y Styles */
+        .calculator-box {
+            background-color: #fff8e1; border: 1px solid #ffe082; padding: 15px;
+            border-radius: 6px; margin-top: 15px; text-align: left; display: none;
+        }
+        .calculator-box h4 {
+            margin: 0 0 10px 0; color: #f57f17; border-bottom: 1px solid #ffecb3; padding-bottom: 5px; font-size: 16px;
+        }
+        .calc-input-group { display: flex; gap: 10px; margin-bottom: 10px; }
+        .calc-input-group input {
+            flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px;
+        }
+        .btn-calc {
+            background-color: #f57c00; color: white; border: none; padding: 8px 15px;
+            border-radius: 4px; cursor: pointer; font-weight: bold; transition: background 0.2s;
+        }
+        .btn-calc:hover { background-color: #e65100; }
+        .calc-result {
+            margin-top: 10px; font-size: 14px; color: #333; background: #fff;
+            padding: 10px; border-radius: 4px; border: 1px dashed #ffb300; display: none;
+        }
+
         .btn-danger {
-            width: 100%;
-            padding: 12px;
-            background-color: #d32f2f;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 16px;
-            cursor: pointer;
-            margin-top: 15px;
-            font-weight: bold;
+            width: 100%; padding: 12px; background-color: #d32f2f; color: white;
+            border: none; border-radius: 6px; font-size: 16px; cursor: pointer;
+            margin-top: 15px; font-weight: bold;
         }
         .btn-danger:hover { background-color: #b71c1c; }
-        
-        /* Custom Scrollbar */
-        .steps-container::-webkit-scrollbar { width: 6px; }
-        .steps-container::-webkit-scrollbar-thumb { background-color: #ccc; border-radius: 3px; }
         
         /* SVG Styles */
         .axis { stroke: #333; stroke-width: 2; }
@@ -192,7 +163,6 @@
 
     <div class="app-container">
         <h1>Aplikasi Geometri: Simulasi & Menggambar</h1>
-        <!-- Tulisan By Mathnology ditambahkan di sini -->
         <div class="subtitle">By Mathnology</div>
         
         <div class="main-content">
@@ -206,7 +176,7 @@
                     </defs>
 
                     <g id="gridLines"></g>
-                    <!-- Gambar Latar (Soal) -->
+                    <!-- Gambar Latar -->
                     <polygon points="100,400 400,100 600,100" fill="#a0a0a0" opacity="0.6" stroke="#333" stroke-width="2" />
                     <rect x="100" y="200" width="200" height="200" fill="none" stroke="#333" stroke-width="3" />
                     <rect x="300" y="100" width="300" height="300" fill="none" stroke="#333" stroke-width="3" />
@@ -229,7 +199,7 @@
                     <text x="85" y="205" class="label" text-anchor="end">20</text>
                     <text x="85" y="105" class="label" text-anchor="end">30</text>
 
-                    <!-- Elemen Dinamis (Tempat objek baru ditambahkan) -->
+                    <!-- Elemen Dinamis -->
                     <g id="dynamicElements"></g>
                 </svg>
             </div>
@@ -243,7 +213,6 @@
                     <button class="tool-btn" onclick="setMode('point')" id="btn-point">Gambar Titik</button>
                     <button class="tool-btn" onclick="setMode('line')" id="btn-line">Gambar Garis</button>
                     <button class="tool-btn" onclick="setMode('text')" id="btn-text">Tambah Teks</button>
-                    <!-- Tombol Penghapus Objek Satuan -->
                     <button class="tool-btn full-width" onclick="setMode('erase')" id="btn-erase">Hapus Objek Tertentu</button>
                 </div>
 
@@ -260,7 +229,17 @@
                     <div id="equation-display" style="font-size: 20px; font-weight: bold; color: #1b5e20;"></div>
                 </div>
 
-                <!-- Tombol Reset Total -->
+                <!-- Kalkulator Pencari Nilai Y -->
+                <div class="calculator-box" id="calculator-box">
+                    <h4>Pencari Nilai Y</h4>
+                    <p style="font-size: 13px; color: #555; margin-top: 0; margin-bottom: 10px;">Substitusikan nilai <strong>x</strong> ke dalam persamaan di atas.</p>
+                    <div class="calc-input-group">
+                        <input type="number" id="input-x" placeholder="Masukkan nilai x">
+                        <button class="btn-calc" onclick="calculateY()">Hitung</button>
+                    </div>
+                    <div class="calc-result" id="calc-steps-display"></div>
+                </div>
+
                 <button class="btn-danger" onclick="resetApp()">Bersihkan Seluruh Kanvas</button>
             </div>
         </div>
@@ -273,12 +252,16 @@
         const resultBox = document.getElementById('final-result-box');
         const equationDisplay = document.getElementById('equation-display');
         const instructionBox = document.getElementById('instruction-box');
+        const calculatorBox = document.getElementById('calculator-box');
+        const calcStepsDisplay = document.getElementById('calc-steps-display');
+        const inputX = document.getElementById('input-x');
         
-        let currentMode = 'equation'; // Mode: equation, point, line, text, erase
-        
-        // State Variables
+        let currentMode = 'equation';
         let eqPoints = [];
         let lineTempPoint = null;
+
+        // Variabel global untuk menyimpan data persamaan garis agar bisa digunakan kalkulator
+        window.lineData = { isVertical: false, mNum: 0, mDen: 1, cNum: 0, cDen: 1, xVert: 0 };
 
         // Inisialisasi Garis Grid
         const gridGroup = document.getElementById('gridLines');
@@ -293,56 +276,45 @@
 
         function setMode(mode) {
             currentMode = mode;
-            eqPoints = []; // reset state hitungan jika ganti alat
+            eqPoints = [];
             lineTempPoint = null;
             
-            // Update UI Button
             document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
             document.getElementById(`btn-${mode}`).classList.add('active');
 
-            // Tambahkan class SVG khusus untuk efek hover penghapus
-            if (mode === 'erase') {
-                svg.classList.add('erase-mode');
-            } else {
-                svg.classList.remove('erase-mode');
-            }
+            if (mode === 'erase') svg.classList.add('erase-mode');
+            else svg.classList.remove('erase-mode');
 
-            // Update Instruksi
+            // Sembunyikan Area Hasil & Kalkulator saat ganti mode
+            stepsDisplay.style.display = "none";
+            resultBox.style.display = "none";
+            calculatorBox.style.display = "none";
+            calcStepsDisplay.style.display = "none";
+            inputX.value = "";
+
             if (mode === 'equation') {
                 instructionBox.innerHTML = "<strong>Mode Persamaan:</strong> Klik 2 titik untuk melihat perhitungan persamaan garisnya.";
                 stepsDisplay.style.display = "block";
                 stepsDisplay.innerHTML = "<i>Menunggu interaksi...</i>";
-                resultBox.style.display = "none";
             } else if (mode === 'point') {
-                instructionBox.innerHTML = "<strong>Mode Titik:</strong> Klik di mana saja untuk membuat titik (koordinat akan muncul otomatis).";
-                stepsDisplay.style.display = "none";
-                resultBox.style.display = "none";
+                instructionBox.innerHTML = "<strong>Mode Titik:</strong> Klik di mana saja untuk membuat titik (koordinat otomatis).";
             } else if (mode === 'line') {
-                instructionBox.innerHTML = "<strong>Mode Garis:</strong> Klik titik awal, lalu klik di tempat lain sebagai titik tujuan untuk menarik garis.";
-                stepsDisplay.style.display = "none";
-                resultBox.style.display = "none";
+                instructionBox.innerHTML = "<strong>Mode Garis:</strong> Klik titik awal, lalu klik di tempat lain untuk menarik garis.";
             } else if (mode === 'text') {
-                instructionBox.innerHTML = "<strong>Mode Teks:</strong> Klik di area mana saja untuk memunculkan kotak isian dan menempelkan teks/tulisan.";
-                stepsDisplay.style.display = "none";
-                resultBox.style.display = "none";
+                instructionBox.innerHTML = "<strong>Mode Teks:</strong> Klik di area mana saja untuk menempelkan tulisan.";
             } else if (mode === 'erase') {
-                instructionBox.innerHTML = "<strong>Mode Penghapus:</strong> Arahkan kursor dan klik pada titik, garis, atau teks yang sudah Anda buat untuk menghapusnya.";
-                stepsDisplay.style.display = "none";
-                resultBox.style.display = "none";
+                instructionBox.innerHTML = "<strong>Mode Penghapus:</strong> Klik pada titik, garis, atau teks yang sudah Anda buat untuk menghapusnya.";
             }
         }
 
         function getMousePosition(evt) {
             let CTM = svg.getScreenCTM();
-            return {
-                x: (evt.clientX - CTM.e) / CTM.a,
-                y: (evt.clientY - CTM.f) / CTM.d
-            };
+            return { x: (evt.clientX - CTM.e) / CTM.a, y: (evt.clientY - CTM.f) / CTM.d };
         }
 
         function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
 
-        // ----------- LOGIKA PERHITUNGAN PERSAMAAN (Matematika) -----------
+        // ----------- LOGIKA PERHITUNGAN PERSAMAAN -----------
         function generateStepsHTML(x1, y1, x2, y2) {
             let dy = y2 - y1;
             let dx = x2 - x1;
@@ -354,6 +326,8 @@
             </div>`;
 
             if (dx === 0) {
+                window.lineData.isVertical = true;
+                window.lineData.xVert = x1;
                 html += `<div class="step-section">
                     <strong>2. Analisis Garis:</strong><br>
                     Garis tegak lurus sumbu X.<br>
@@ -362,10 +336,16 @@
                 return { html: html, finalEq: `\\( x = ${x1} \\)` };
             }
 
+            window.lineData.isVertical = false;
+
             let mDiv = gcd(Math.abs(dy), Math.abs(dx));
             let numM = dy / mDiv;
             let denM = dx / mDiv;
             if (denM < 0) { numM = -numM; denM = -denM; }
+
+            // Simpan parameter m ke memori global
+            window.lineData.mNum = numM;
+            window.lineData.mDen = denM;
 
             let mSign = numM < 0 ? "-" : "";
             let mTex = "";
@@ -398,6 +378,10 @@
             let denCSimp = denC / cDiv;
             if (denCSimp < 0) { numCSimp = -numCSimp; denCSimp = -denCSimp; }
 
+            // Simpan parameter c ke memori global
+            window.lineData.cNum = numCSimp;
+            window.lineData.cDen = denCSimp;
+
             let mxStr = "";
             if (numM !== 0) {
                 if (denM === 1) mxStr = numM === 1 ? "x" : (numM === -1 ? "-x" : `${numM}x`);
@@ -419,37 +403,92 @@
             return { html: html, finalEq: `\\( ${finalEq} \\)` };
         }
 
+        // ----------- LOGIKA KALKULATOR NILAI Y -----------
+        function calculateY() {
+            let valX = inputX.value;
+            calcStepsDisplay.style.display = "block";
+            
+            if (valX === "") {
+                calcStepsDisplay.innerHTML = "<span style='color:red;'>Silakan masukkan nilai x!</span>";
+                return;
+            }
+
+            let x = parseFloat(valX);
+            let ld = window.lineData;
+
+            if (ld.isVertical) {
+                if (x === ld.xVert) {
+                    calcStepsDisplay.innerHTML = `Karena ini adalah garis vertikal di \\( x = ${ld.xVert} \\), maka untuk \\( x = ${x} \\), nilai \\( y \\) bisa berupa <strong>bilangan berapapun</strong>.`;
+                } else {
+                    calcStepsDisplay.innerHTML = `Garis ini vertikal di \\( x = ${ld.xVert} \\). Tidak ada titik potong untuk \\( x = ${x} \\).`;
+                }
+                MathJax.typesetPromise([calcStepsDisplay]);
+                return;
+            }
+
+            // Membangun String Matematika untuk M
+            let mStr = "0";
+            if (ld.mNum !== 0) {
+                let mSign = ld.mNum < 0 ? "-" : "";
+                if (ld.mDen === 1) mStr = `${ld.mNum}`;
+                else mStr = `${mSign}\\frac{${Math.abs(ld.mNum)}}{${ld.mDen}}`;
+            }
+
+            // Membangun String Matematika untuk C
+            let cStr = "";
+            if (ld.cNum !== 0) {
+                let cSign = ld.cNum > 0 ? "+" : "-";
+                if (ld.cDen === 1) cStr = `${cSign} ${Math.abs(ld.cNum)}`;
+                else cStr = `${cSign} \\frac{${Math.abs(ld.cNum)}}{${ld.cDen}}`;
+            }
+
+            // Perhitungan sesungguhnya
+            let mVal = ld.mNum / ld.mDen;
+            let cVal = ld.cNum / ld.cDen;
+            let yVal = (mVal * x) + cVal;
+
+            let html = `<strong>Substitusi \\( x = ${x} \\):</strong><br><br>`;
+            html += `\\( y = m(x) + c \\)<br>`;
+            
+            if (ld.mNum !== 0) {
+                html += `\\( y = \\left(${mStr}\\right)(${x}) ${cStr} \\)<br>`;
+                
+                // Jika butuh langkah perantara (perkalian mx diselesaikan)
+                let mxVal = mVal * x;
+                if (ld.cNum !== 0) {
+                    html += `\\( y = ${Number.isInteger(mxVal) ? mxVal : mxVal.toFixed(2)} ${cStr} \\)<br>`;
+                }
+            } else {
+                html += `\\( y = 0(${x}) ${cStr} \\)<br>`;
+            }
+
+            html += `<strong>Hasil Akhir: <br>\\( y = ${Number.isInteger(yVal) ? yVal : yVal.toFixed(3)} \\)</strong>`;
+
+            calcStepsDisplay.innerHTML = html;
+            MathJax.typesetPromise([calcStepsDisplay]);
+        }
+
         // ----------- EVENT KLIK UTAMA PADA KANVAS -----------
         svg.addEventListener('click', function(e) {
             
-            // ------------- MODE: HAPUS OBJEK (PENGHAPUS) -------------
             if (currentMode === 'erase') {
-                // Periksa apakah elemen yang diklik adalah anak dari grup dynamicElements (objek buatan user)
-                if (e.target.parentNode === dynamicElements) {
-                    e.target.remove();
-                }
-                return; // Hentikan eksekusi di sini agar tidak menggambar apa pun
+                if (e.target.parentNode === dynamicElements) e.target.remove();
+                return; 
             }
             
             let pos = getMousePosition(e);
-            
-            // Konversi posisi klik piksel ke satuan koordinat
             let cartX = Math.round((pos.x - 100) / 10);
             let cartY = Math.round((400 - pos.y) / 10);
 
-            // Pembatasan klik di luar area visual
             if(cartX < -5 || cartX > 60 || cartY < -5 || cartY > 40) return;
 
-            // Kordinat nyata SVG
             let svgX = 100 + (cartX * 10);
             let svgY = 400 - (cartY * 10);
 
-            // ------------- MODE: PENCARI PERSAMAAN -------------
             if (currentMode === 'equation') {
                 if (eqPoints.length >= 2) return;
                 eqPoints.push({ x: cartX, y: cartY });
 
-                // Gambar Titik
                 let circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
                 circle.setAttribute("cx", svgX); circle.setAttribute("cy", svgY); circle.setAttribute("r", "6");
                 circle.setAttribute("class", "interactive-point");
@@ -463,7 +502,7 @@
                         stepsDisplay.innerHTML = `<span style="color:red;">Titik tidak boleh bertumpuk! Reset untuk mengulang.</span>`;
                         return;
                     }
-                    // Gambar Garis Hubung
+                    
                     let line = document.createElementNS("http://www.w3.org/2000/svg", "line");
                     line.setAttribute("x1", 100 + (eqPoints[0].x * 10)); line.setAttribute("y1", 400 - (eqPoints[0].y * 10));
                     line.setAttribute("x2", svgX); line.setAttribute("y2", svgY);
@@ -474,11 +513,15 @@
                     stepsDisplay.innerHTML = result.html;
                     equationDisplay.innerHTML = result.finalEq;
                     resultBox.style.display = "block";
+                    
+                    // Memunculkan kotak kalkulator
+                    calculatorBox.style.display = "block";
+                    inputX.value = "";
+                    calcStepsDisplay.style.display = "none";
+                    
                     MathJax.typesetPromise([stepsDisplay, equationDisplay]);
                 }
             } 
-            
-            // ------------- MODE: GAMBAR TITIK & KOORDINAT -------------
             else if (currentMode === 'point') {
                 let circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
                 circle.setAttribute("cx", svgX); circle.setAttribute("cy", svgY); circle.setAttribute("r", "5");
@@ -486,56 +529,38 @@
                 dynamicElements.appendChild(circle);
 
                 let text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                text.setAttribute("x", svgX + 8);
-                text.setAttribute("y", svgY - 8);
-                text.setAttribute("class", "svg-text");
-                text.textContent = `(${cartX}, ${cartY})`;
+                text.setAttribute("x", svgX + 8); text.setAttribute("y", svgY - 8);
+                text.setAttribute("class", "svg-text"); text.textContent = `(${cartX}, ${cartY})`;
                 dynamicElements.appendChild(text);
             } 
-            
-            // ------------- MODE: GAMBAR GARIS BEBAS -------------
             else if (currentMode === 'line') {
                 let circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
                 circle.setAttribute("cx", svgX); circle.setAttribute("cy", svgY); circle.setAttribute("r", "4");
                 circle.setAttribute("class", "free-point");
                 dynamicElements.appendChild(circle);
 
-                if (!lineTempPoint) {
-                    // Simpan titik pertama
-                    lineTempPoint = { x: svgX, y: svgY };
-                } else {
-                    // Tarik garis dari titik pertama ke titik kedua
+                if (!lineTempPoint) lineTempPoint = { x: svgX, y: svgY };
+                else {
                     let line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-                    line.setAttribute("x1", lineTempPoint.x);
-                    line.setAttribute("y1", lineTempPoint.y);
-                    line.setAttribute("x2", svgX);
-                    line.setAttribute("y2", svgY);
+                    line.setAttribute("x1", lineTempPoint.x); line.setAttribute("y1", lineTempPoint.y);
+                    line.setAttribute("x2", svgX); line.setAttribute("y2", svgY);
                     line.setAttribute("class", "free-line");
-                    dynamicElements.insertBefore(line, dynamicElements.firstChild); // Taruh di belakang titik
-                    
-                    lineTempPoint = null; // Reset untuk garis berikutnya
+                    dynamicElements.insertBefore(line, dynamicElements.firstChild); 
+                    lineTempPoint = null; 
                 }
             } 
-            
-            // ------------- MODE: TAMBAH TEKS -------------
             else if (currentMode === 'text') {
-                // Posisi klik tidak disnapping ke grid agar teks bisa diletakkan bebas
-                let rawX = pos.x; 
-                let rawY = pos.y;
-                
+                let rawX = pos.x; let rawY = pos.y;
                 let userText = prompt("Masukkan tulisan yang ingin ditambahkan:");
                 if (userText && userText.trim() !== "") {
                     let textNode = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                    textNode.setAttribute("x", rawX);
-                    textNode.setAttribute("y", rawY);
-                    textNode.setAttribute("class", "custom-text");
-                    textNode.textContent = userText;
+                    textNode.setAttribute("x", rawX); textNode.setAttribute("y", rawY);
+                    textNode.setAttribute("class", "custom-text"); textNode.textContent = userText;
                     dynamicElements.appendChild(textNode);
                 }
             }
         });
 
-        // Hapus Seluruh Kanvas Dinamis
         function resetApp() {
             eqPoints = [];
             lineTempPoint = null;
@@ -544,6 +569,8 @@
             if (currentMode === 'equation') {
                 stepsDisplay.innerHTML = '<i>Menunggu interaksi...</i>';
                 resultBox.style.display = "none";
+                calculatorBox.style.display = "none";
+                calcStepsDisplay.style.display = "none";
             }
         }
     </script>
